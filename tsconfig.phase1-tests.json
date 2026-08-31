@@ -1,0 +1,48 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "rootDir": "src",
+    "outDir": ".phase1-test-dist",
+    "noEmit": false,
+    "incremental": false,
+    "types": []
+  },
+  "include": [
+    "src/lib/api/**/*.ts",
+    "src/lib/backend-compat/**/*.ts",
+    "src/features/categories/api/**/*.ts",
+    "src/features/categories/model/**/*.ts",
+    "src/features/categories/mappers/**/*.ts",
+    "src/features/ingredients/model/**/*.ts",
+    "src/features/ingredients/mappers/**/*.ts",
+    "src/features/products/model/**/*.ts",
+    "src/features/products/mappers/**/*.ts",
+    "src/lib/auth/**/*.ts",
+    "src/features/auth/api/**/*.ts",
+    "src/features/auth/model/**/*.ts",
+    "src/components/shell/admin-navigation.ts",
+    "src/components/ui/toast-queue.ts",
+    "src/lib/list/**/*.ts",
+    "src/features/ingredients/api/**/*.ts",
+    "src/features/products/api/**/*.ts",
+    "src/features/dashboard/model/**/*.ts",
+    "src/features/dashboard/api/**/*.ts",
+    "src/features/security/model/**/*.ts",
+    "src/features/security/api/**/*.ts",
+    "src/features/public-menu/**/*.ts"
+  ],
+  "exclude": [
+    "src/lib/auth/relay/relay-route.ts",
+    "src/lib/auth/relay/relay-config.ts"
+  ]
+}

@@ -1,0 +1,607 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Nash design tokens
+   Brand core: olive #83875D  ·  cream #FFF4E3
+   Everything visual in the menu derives from these tokens, so a brand
+   refresh is a one-file change.
+------------------------------------------------------------------- */
+@theme {
+  --color-cream: #fff4e3;
+  --color-cream-soft: #fffdf7;
+  --color-cream-deep: #f6e8d1;
+  --color-cream-veil: #fbf1df;
+
+  /* Elevated surface for opened product details — a warm white that lifts off
+     the cream page instead of matching it. Deliberately separate from the page
+     cream so the two can never drift into each other. */
+  --color-detail-surface: #fff8f2;
+
+  --color-olive: #83875d;
+  --color-olive-dark: #676b45;
+  --color-olive-soft: #a9ac8a;
+  --color-olive-mist: #e4e5d5;
+
+  --color-ink: #23231e;
+  --color-ink-soft: #6d6a5c;
+  --color-ink-faint: #a09c8c;
+
+  /* The brand intro's surface. NOT a new hue: it is Nash's own olive folded
+     into Nash's own ink — `color-mix(in oklab, var(--color-olive) 22%,
+     var(--color-ink))` — resolved to a static value so it can carry Tailwind's
+     alpha modifiers and be read back for a theme colour. The result is a very
+     dark olive-charcoal (L* 0.33) that stays warm rather than turning black or
+     grey, and holds a 12:1 contrast against the ivory wordmark. */
+  --color-intro-surface: #36372b;
+
+  /* Warm champagne, one step of olive-soft folded into the page cream. Used
+     only as light: the highlight inside the wordmark's sweep, the intro's
+     hairline and its Skip control. */
+  --color-champagne: #f2e9d5;
+
+  --font-serif: var(--font-nash-serif), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-nash-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-nash: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-nash-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --shadow-card: 0 14px 34px -22px color-mix(in oklab, #4a4529 55%, transparent);
+  --shadow-lift: 0 26px 54px -26px color-mix(in oklab, #4a4529 60%, transparent);
+  --shadow-crisp: 0 2px 5px -3px color-mix(in oklab, #4a4529 42%, transparent);
+  --shadow-panel: 0 40px 90px -30px color-mix(in oklab, #3d3a22 45%, transparent);
+}
+
+/* ------------------------------------------------------------------
+   Base
+------------------------------------------------------------------- */
+@layer base {
+  /* ----------------------------------------------------------------
+     Header height — one number, two consumers.
+
+     The header used to be sized by padding alone, which made its height
+     an emergent value nothing else could reference. The decorative
+     surface has to begin exactly at the header's bottom edge, so that
+     height is now declared here and consumed by both the header (as its
+     box height) and the ornament layer (as its top offset). They cannot
+     drift apart.
+
+     The three tiers below are the heights the padding already produced,
+     measured, so that only the intended breakpoint changes:
+
+       phone  89px — the 44px search toggle set this. Unchanged.
+       tablet 86px — the Order Now button set this (85.4px). Unchanged
+                     to the nearest pixel; the density pass is desktop
+                     work and must not reach here.
+       desktop 80px — the one deliberate change, down from 97.4px. The
+                     extra 17px was padding, not composition, and it
+                     bought nothing on a viewport that has to show
+                     products.
+  ---------------------------------------------------------------- */
+  :root {
+    --nash-header-h: 89px;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --nash-header-h: 86px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --nash-header-h: 80px;
+    }
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+
+    /* The scrollbar gutter is reserved permanently, so locking body scroll —
+       for the brand intro, or for an open product panel — can never shift the
+       page sideways. That is what lets the intro's logo handoff land on the
+       header mark to the pixel. */
+    scrollbar-gutter: stable;
+  }
+
+  /* That reserved gutter is outside the layout viewport, so a `position: fixed`
+     overlay cannot paint it — and against the dark intro a cream strip down the
+     right edge is very visible. While the intro is in the document the canvas
+     itself takes the intro's colour, so the gutter matches; the timeline then
+     hands it back to cream in step with the curtain, and once the overlay
+     unmounts this stops matching at all. */
+  html:has([data-nash-intro]) {
+    background-color: var(--color-intro-surface);
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-olive);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-olive);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* ----------------------------------------------------------------
+     ONE surface, TWO layers: paper, then print.
+
+     The Figma composition separates them. The header is a calm sheet of
+     plain Nash cream; the decorative ornament begins only below the
+     header divider. Previously the motif was a single background
+     starting at the page's top edge, so it ran up behind the wordmark
+     and the navigation — the state Figma does not show.
+
+     Both layers still live on this one element, which matters: the
+     ornament stays ONE continuous decorative surface for the whole
+     document (navigator, catalogue and footer share it, the motif never
+     resets between sections) and the browser keeps tiling it lazily
+     rather than compositing a separate page-tall layer.
+
+     Layer 1 (on top) is an opaque band of the very same cream token,
+     exactly `--nash-header-h` tall and pinned to the top edge, which is
+     what makes the print appear to start at the divider. Because it is
+     the same token as the base, a seam is not possible.
+
+     Layer 2 is the supplied Figma artwork, repeating to the bottom of
+     the page.
+
+     The SVGs carry no solid fill of their own (the pattern sits at
+     1.5% opacity), so the cream below is the actual paper colour.
+  ---------------------------------------------------------------- */
+  [data-nash-surface] {
+    background-color: var(--color-cream);
+    background-image:
+      linear-gradient(var(--color-cream), var(--color-cream)),
+      url("/brand/menu-background-mobile.svg");
+    background-position:
+      top center,
+      top center;
+    background-size:
+      100% var(--nash-header-h),
+      100% auto;
+    background-repeat:
+      no-repeat,
+      repeat-y;
+  }
+
+  @media (min-width: 768px) {
+    [data-nash-surface] {
+      background-image:
+        linear-gradient(var(--color-cream), var(--color-cream)),
+        url("/brand/menu-background-desktop.svg");
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Category fan geometry
+
+   Five visible positions — two left, active centre, two right — plus a
+   parked state for everything else. Slots are declared once here as
+   custom properties so CSS can paint the first (pre-hydration) frame
+   and GSAP can read the very same numbers when it animates between
+   states. No geometry is duplicated in JS.
+
+   slot 0 = active · 1 = inner · 2 = outer · 3 = parked off-stage
+------------------------------------------------------------------- */
+@layer components {
+  [data-nash-fan] {
+    --fan-x-0: 0px;
+    --fan-y-0: 0px;
+    --fan-s-0: 1;
+    --fan-o-0: 1;
+
+    --fan-x-1: 82px;
+    --fan-y-1: 10px;
+    --fan-s-1: 0.86;
+    --fan-o-1: 0.92;
+
+    /* The outer step is the one the eye reads as crowded on a phone. At 124px
+       it was only 42px past the inner slot — half the 82px inner step — so the
+       outer circle overlapped its neighbour's circle and ran into its label.
+       145px makes the outer step 63px, i.e. 77% of the inner step: the exact
+       proportion md and lg already use, which is why neither of them crowds.
+       The fan still converges toward the centre, so nothing feels detached. */
+    --fan-x-2: 145px;
+    --fan-y-2: 30px;
+    --fan-s-2: 0.74;
+    --fan-o-2: 0.62;
+
+    /* Parked sits a constant ~45px beyond the outer slot, so items still enter
+       and leave from off-stage rather than popping in at the outer position. */
+    --fan-x-3: 190px;
+    --fan-y-3: 40px;
+    --fan-s-3: 0.6;
+    --fan-o-3: 0;
+  }
+
+  @media (min-width: 768px) {
+    [data-nash-fan] {
+      --fan-x-1: 142px;
+      --fan-y-1: 12px;
+      --fan-x-2: 252px;
+      --fan-y-2: 30px;
+      --fan-x-3: 324px;
+      --fan-y-3: 46px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    [data-nash-fan] {
+      --fan-x-1: 192px;
+      --fan-y-1: 12px;
+      --fan-s-1: 0.88;
+      --fan-x-2: 352px;
+      /* Was 34px. The desktop stage is 12px shorter now (the density pass), and
+         the outer slot's label is the lowest thing in the fan: 30px keeps it
+         clear of the stage's bottom edge with room to spare while leaving the
+         drop unmistakably a fan. */
+      --fan-y-2: 30px;
+      --fan-s-2: 0.76;
+      --fan-x-3: 452px;
+      --fan-y-3: 44px;
+    }
+  }
+
+  /* Stuck state: the same composition, quietly scaled down. Only
+     transforms and opacity change, so nothing re-lays-out.
+
+     The circles scale down here but the labels never do, so the outer
+     slot keeps its vertical drop: at an 8px/18px stagger the two longest
+     names landed on nearly one baseline and touched. 24px restores a
+     stagger taller than a line of label text, so they read as two rows. */
+  [data-nash-fan][data-stuck="true"] {
+    --fan-s-0: 0.84;
+    --fan-s-1: 0.72;
+    --fan-s-2: 0.62;
+    --fan-y-1: 8px;
+    --fan-y-2: 24px;
+  }
+
+  /* ----------------------------------------------------------------
+     DESKTOP COMPACT BROWSING RAIL.
+
+     Desktop only, and only once stuck. The reader has finished with the
+     brand and is now exploring products, so the rail says "you are
+     browsing" instead of "you are still in the hero" — but it stays the
+     Nash fan, not a generic tab bar. Five categories, active centred and
+     dominant, circular wrap and the optical fan drop all unchanged; the
+     whole composition simply plays at a smaller scale, higher up.
+
+     WHY THE OFFSETS GO NEGATIVE. A circle scales about `50% 100%`, its
+     own BOTTOM edge — so shrinking it leaves the bottom (and therefore
+     the label 8px beneath it) exactly where it was, and opens dead space
+     ABOVE the circle instead. Scaling alone therefore buys no height at
+     all: it just hollows out the top of the rail. So the whole item
+     travels up into that hollow, circle and label together, and the
+     offsets are negative.
+
+     THE ARC IS THE POINT. Each item is moved as one unit, so the label
+     keeps its natural 8px gap under its own circle — labels are never
+     dragged around independently, which is what would collide them with
+     their own icons. What the eye reads as the fan is purely the
+     RELATIVE stagger between these three offsets:
+
+         centre   0          ← highest, largest, dominant
+         inner  +10px        ← a step down
+         outer  +20px        ← a clear second step
+
+     An earlier revision of this block used -20/-22/-16, which put the
+     inner pair 2px ABOVE the centre and the outer only 4px below it: a
+     4px spread where the initial state has 30px. Compact was achieved,
+     but the composition read as a straight horizontal row and the Nash
+     fan was lost on scroll. The stagger — not the scale — is the brand.
+
+     THE HEIGHT BUDGET. The painted band is bounded by the stage's top
+     edge (it clips) and the veil's bottom hairline (labels must not
+     cross it), and measures:
+
+         extent = arc + 96·scale(active) + 25.3   [label stack]
+
+     At arc 20 that is 20 + 67.2 + 25.3 = 112.5 inside a 120px band —
+     3px of clearance above, ~5px below. Holding the active circle at
+     0.74 instead would need 116.3px and leave nothing, so the active
+     disc gives up 4px of scale (0.74 → 0.70) and the rail 4px of height
+     (120 → 124) to buy a 20px arc. It stays far under the 152px the rail
+     began at, and still fits two full product rows.
+
+     Transforms only — nothing re-lays-out.
+  ---------------------------------------------------------------- */
+  @media (min-width: 1024px) {
+    [data-nash-fan][data-stuck="true"] {
+      --fan-s-0: 0.7;
+      --fan-s-1: 0.6;
+      --fan-s-2: 0.52;
+      --fan-y-0: -26px;
+      --fan-y-1: -16px;
+      --fan-y-2: -6px;
+      --fan-y-3: 2px;
+    }
+  }
+
+  /* First paint / no-JS: place each item from its server-rendered slot.
+     GSAP then animates between exactly these values. */
+  [data-fan-item] {
+    transform: translate(-50%, var(--fan-y-0));
+  }
+  [data-fan-item][data-slot="0"] {
+    opacity: var(--fan-o-0);
+  }
+  [data-fan-item][data-slot="1"][data-dir="1"] {
+    transform: translate(calc(-50% + var(--fan-x-1)), var(--fan-y-1));
+    opacity: var(--fan-o-1);
+  }
+  [data-fan-item][data-slot="1"][data-dir="-1"] {
+    transform: translate(calc(-50% - var(--fan-x-1)), var(--fan-y-1));
+    opacity: var(--fan-o-1);
+  }
+  [data-fan-item][data-slot="2"][data-dir="1"] {
+    transform: translate(calc(-50% + var(--fan-x-2)), var(--fan-y-2));
+    opacity: var(--fan-o-2);
+  }
+  [data-fan-item][data-slot="2"][data-dir="-1"] {
+    transform: translate(calc(-50% - var(--fan-x-2)), var(--fan-y-2));
+    opacity: var(--fan-o-2);
+  }
+  [data-fan-item][data-slot="3"][data-dir="1"] {
+    transform: translate(calc(-50% + var(--fan-x-3)), var(--fan-y-3));
+    opacity: var(--fan-o-3);
+  }
+  [data-fan-item][data-slot="3"][data-dir="-1"] {
+    transform: translate(calc(-50% - var(--fan-x-3)), var(--fan-y-3));
+    opacity: var(--fan-o-3);
+  }
+
+  [data-fan-item][data-slot="0"] {
+    z-index: 3;
+  }
+  [data-fan-item][data-slot="1"] {
+    z-index: 2;
+  }
+  [data-fan-item][data-slot="2"] {
+    z-index: 1;
+  }
+  [data-fan-item][data-slot="3"] {
+    z-index: 0;
+  }
+
+  [data-fan-circle] {
+    transform-origin: 50% 100%;
+    transform: scale(var(--fan-s-0));
+  }
+  [data-slot="1"] [data-fan-circle] {
+    transform: scale(var(--fan-s-1));
+  }
+  [data-slot="2"] [data-fan-circle] {
+    transform: scale(var(--fan-s-2));
+  }
+  [data-slot="3"] [data-fan-circle] {
+    transform: scale(var(--fan-s-3));
+  }
+
+}
+
+/* ------------------------------------------------------------------
+   The Nash mark
+
+   There is one piece of Nash artwork, and it is worn as a mask rather
+   than drawn as a picture. The element is a coloured surface; the PNG's
+   alpha decides which of it survives. That is what lets one asset be
+   ivory on the dark intro and ink on the cream header, what confines
+   the light sweep to the inside of the letterforms, and what lets NASH
+   be shown without EST. 2018 / ARTISANAL BAKERY by windowing the mask
+   instead of cropping a file. Band geometry arrives as
+   `--band-size` / `--band-pos` from `nash-artwork.ts`.
+------------------------------------------------------------------- */
+@layer components {
+  [data-nash-mark] {
+    position: relative;
+    display: block;
+    background-color: currentColor;
+
+    -webkit-mask-image: url("/brand/nash-logo.png");
+    mask-image: url("/brand/nash-logo.png");
+    /* Defaults are the NASH band's own geometry, so a mark rendered without
+       band variables degrades to the wordmark rather than to `auto`. */
+    -webkit-mask-size: var(--band-size, 100% auto);
+    mask-size: var(--band-size, 100% auto);
+    -webkit-mask-position: var(--band-pos, center);
+    mask-position: var(--band-pos, center);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  /* The travelling light. It is a plain gradient band sitting *inside* the
+     mark, so the mask clips it to the letterforms and nothing rectangular is
+     ever visible — the page never sees a wipe, only NASH being lit.
+
+     The colour story is changing light on premium print, not a shimmer:
+     the mark dips toward Nash olive at the band's edges and lifts through
+     warm champagne at its core, feathered to transparent at both ends. It
+     reads on either ground — a warm shadow crossing the ivory intro mark, a
+     warm lift crossing the ink header mark.
+
+     Only `transform` animates, so the whole effect is one composited layer. */
+  [data-nash-sweep] {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 55%;
+    transform: translate3d(-180%, 0, 0);
+    background: linear-gradient(
+      100deg,
+      transparent 0%,
+      color-mix(in oklab, var(--color-olive) 70%, transparent) 32%,
+      var(--color-champagne) 46%,
+      var(--color-cream-soft) 53%,
+      var(--color-champagne) 60%,
+      color-mix(in oklab, var(--color-olive) 70%, transparent) 74%,
+      transparent 100%
+    );
+  }
+}
+
+/* ------------------------------------------------------------------
+   Brand intro — the handoff contract
+
+   The intro never rebuilds the header. It borrows it: the real mark
+   stays exactly where it belongs from first paint (so it can be
+   measured, and so the header can never shift), and only its paint is
+   suppressed while the intro's copy owns the screen.
+------------------------------------------------------------------- */
+@layer components {
+  /* The signature entrance, posed.
+
+     The mark is on screen from the server's very first paint — waiting for
+     hydration would show a bare dark room for as long as the JS takes — and
+     it is posed BELOW its final centre, slightly smaller and slightly
+     softer, which is the frame the rise begins from.
+
+     These values ARE the opening keyframe of the GSAP choreography. The
+     timeline does not restate them; it reads them back off the computed
+     transform, so this rule is their single definition and viewport units
+     are free to keep the entrance proportional at any height. CSS
+     establishes the pose; GSAP still owns every frame of motion. Nothing
+     here animates. */
+  [data-nash-intro-logo] {
+    opacity: 0.82;
+    transform: translateY(14vh) scale(0.9);
+  }
+
+  @media (min-width: 640px) {
+    [data-nash-intro-logo] {
+      opacity: 0.85;
+      transform: translateY(12vh) scale(0.92);
+    }
+  }
+
+  /* Supporting copy joins after the mark is on its way up, so the lockup
+     assembles around NASH rather than arriving with it. */
+  [data-nash-supporting] {
+    opacity: 0;
+  }
+
+  /* Laid out, measurable, invisible — for the logo target and for the
+     header items that settle in once the curtain has lifted. Driven by
+     an attribute on <html> so the server-rendered header needs no
+     client-side rewrite. */
+  [data-nash-intro-active] [data-nash-header-logo],
+  [data-nash-intro-active] [data-nash-header-item],
+  [data-nash-intro-active] [data-nash-header-divider] {
+    opacity: 0;
+  }
+
+  /* The header wordmark's own signature, on deliberate interaction only —
+     never on a timer. A bakery wordmark that animates by itself reads as
+     noise, so calm is the default and this is the reward for reaching for
+     it: the intro's light makes one short pass through the letterforms
+     while the mark lifts a hairline off the page. The tilt is a few
+     degrees, not a card turn. The measured box never transforms; only the
+     inner face does, so the handoff target stays exactly where it was. */
+  [data-nash-header-logo] {
+    perspective: 900px;
+  }
+
+  [data-nash-header-face] {
+    transform-style: preserve-3d;
+    transition: transform 620ms var(--ease-nash);
+  }
+
+  @keyframes nash-mark-sweep {
+    from {
+      transform: translate3d(-180%, 0, 0);
+    }
+    to {
+      transform: translate3d(280%, 0, 0);
+    }
+  }
+
+  :is(a, button):focus-visible [data-nash-header-face],
+  :is(a, button):hover [data-nash-header-face] {
+    transform: translateY(-1px) rotateY(-4deg);
+  }
+
+  :is(a, button):focus-visible [data-nash-header-face] [data-nash-sweep],
+  :is(a, button):hover [data-nash-header-face] [data-nash-sweep] {
+    animation: nash-mark-sweep 620ms var(--ease-nash);
+  }
+
+  /* Touch: no hover state to rest in, so the mark simply stays calm. */
+  @media (hover: none) {
+    :is(a, button):hover [data-nash-header-face] {
+      transform: none;
+    }
+
+    :is(a, button):hover [data-nash-header-face] [data-nash-sweep] {
+      animation: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The server renders the intro before JS can decide. Hide it at first
+     paint so reduced-motion visitors never see a single frame of it —
+     the mount effect then drops it from the DOM and leaves the menu
+     immediately usable. */
+  [data-nash-intro] {
+    display: none !important;
+  }
+
+  /* The overlay is still in the document until the mount effect drops it, so
+     the canvas rule above would otherwise tint the gutter for an intro these
+     visitors never see. */
+  html:has([data-nash-intro]) {
+    background-color: var(--color-cream);
+  }
+
+  [data-nash-header-face] {
+    transition: none;
+  }
+
+  :is(a, button):hover [data-nash-header-face],
+  :is(a, button):focus-visible [data-nash-header-face] {
+    transform: none;
+  }
+
+  /* No travelling light anywhere — not in the header, and not left mid-pass
+     inside a mark whose intro never ran. */
+  [data-nash-sweep] {
+    animation: none !important;
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Utilities
+------------------------------------------------------------------- */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Eyebrow / label typography used across the menu */
+@utility nash-label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+@utility drag-none {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-drag: none;
+}

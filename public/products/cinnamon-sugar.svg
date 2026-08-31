@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img">
+  <defs>
+    <linearGradient id="b" gradientTransform="rotate(249 0.5 0.5)">
+      <stop offset="0" stop-color="#F8EAD2"/>
+      <stop offset="1" stop-color="#E3CBA6"/>
+    </linearGradient>
+    <radialGradient id="h1" cx="55%" cy="45%" r="46%">
+      <stop offset="0" stop-color="#F8EAD2" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#F8EAD2" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#F8EAD2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="h2" cx="45%" cy="55%" r="40%">
+      <stop offset="0" stop-color="#7A5530" stop-opacity="0.5"/>
+      <stop offset="0.6" stop-color="#7A5530" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#7A5530" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="h3" cx="0%" cy="0%" r="34%">
+      <stop offset="0" stop-color="#E3CBA6" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#E3CBA6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="v" cx="50%" cy="45%" r="72%">
+      <stop offset="0.5" stop-color="#7A5530" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7A5530" stop-opacity="0.3"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#b)"/>
+  <rect width="1200" height="900" fill="url(#h3)"/>
+  <rect width="1200" height="900" fill="url(#h2)"/>
+  <rect width="1200" height="900" fill="url(#h1)"/>
+  <rect width="1200" height="900" fill="url(#v)"/>
+</svg>

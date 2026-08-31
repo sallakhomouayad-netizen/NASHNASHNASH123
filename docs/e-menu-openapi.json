@@ -1,0 +1,3443 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "AppController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "API is running and accepting requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check API health",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/admin/auth/login": {
+      "post": {
+        "description": "Returns an access token and sets the rotating refresh token as an HttpOnly cookie.",
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "headers": {
+              "Set-Cookie": {
+                "description": "Sets the HttpOnly refresh-token cookie.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid email or password.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Login rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Admin login",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/admin/auth/refresh": {
+      "post": {
+        "description": "Reads the HttpOnly refresh-token cookie, rotates it, and returns a new access token.",
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "headers": {
+              "Set-Cookie": {
+                "description": "Replaces the current refresh-token cookie with the rotated token.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, revoked, or expired refresh token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "refresh-cookie": []
+          }
+        ],
+        "summary": "Rotate refresh token and obtain a new access token",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/admin/auth/logout": {
+      "post": {
+        "description": "Revokes the session associated with the refresh-token cookie when present and clears the cookie.",
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Current session revoked and refresh-token cookie cleared.",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Clears the refresh-token cookie.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Logout current session",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/admin/auth/logout-all": {
+      "post": {
+        "operationId": "AuthController_logoutAll",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "All Admin sessions revoked and the current refresh-token cookie cleared.",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Clears the current refresh-token cookie.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Logout Admin from all devices",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/admin/auth/password/change-request": {
+      "post": {
+        "operationId": "AuthController_requestPasswordChange",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Verification email queued for delivery."
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "OTP request rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request password-change OTP",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/admin/auth/password/verify": {
+      "post": {
+        "operationId": "AuthController_verifyPasswordChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPasswordChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordChangeVerificationResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired OTP, or invalid access token.\n\nMissing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "OTP verification rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify password-change OTP",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/admin/auth/password/change": {
+      "post": {
+        "operationId": "AuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Password changed, all Admin sessions revoked, and the current refresh-token cookie cleared.",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Clears the current refresh-token cookie.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid password-change request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change Admin password",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/admin/categories": {
+      "post": {
+        "operationId": "CategoriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or Category image reference.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a Category",
+        "tags": [
+          "Categories"
+        ]
+      },
+      "get": {
+        "operationId": "CategoriesController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "example": "cake",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language used for localized request and response behavior.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "en",
+              "enum": [
+                "en",
+                "ar"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCategoriesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination, search, or Accept-Language value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List and search Categories",
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/admin/categories/{id}": {
+      "get": {
+        "operationId": "CategoriesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Category ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get Category by ID",
+        "tags": [
+          "Categories"
+        ]
+      },
+      "put": {
+        "operationId": "CategoriesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Category ID, request body, or image reference.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a Category",
+        "tags": [
+          "Categories"
+        ]
+      },
+      "delete": {
+        "operationId": "CategoriesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Category deleted successfully."
+          },
+          "400": {
+            "description": "Invalid Category ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Category cannot be deleted because it contains Products or is otherwise in use.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a Category",
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/admin/categories/images": {
+      "post": {
+        "operationId": "CategoryImagesController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadImageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Category image uploaded successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageUploadResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing file or unsupported image type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Uploaded image exceeds the allowed size.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a Category image",
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/admin/ingredients": {
+      "post": {
+        "operationId": "IngredientsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIngredientDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an Ingredient",
+        "tags": [
+          "Ingredients"
+        ]
+      },
+      "get": {
+        "operationId": "IngredientsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "example": "cake",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language used for localized request and response behavior.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "en",
+              "enum": [
+                "en",
+                "ar"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedIngredientsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination, search, or Accept-Language value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List and search Ingredients",
+        "tags": [
+          "Ingredients"
+        ]
+      }
+    },
+    "/api/admin/ingredients/{id}": {
+      "get": {
+        "operationId": "IngredientsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Ingredient ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ingredient not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get Ingredient by ID",
+        "tags": [
+          "Ingredients"
+        ]
+      },
+      "put": {
+        "operationId": "IngredientsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateIngredientDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Ingredient ID or request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ingredient not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an Ingredient",
+        "tags": [
+          "Ingredients"
+        ]
+      },
+      "delete": {
+        "operationId": "IngredientsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Ingredient deleted successfully."
+          },
+          "400": {
+            "description": "Invalid Ingredient ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ingredient not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ingredient cannot be deleted because it is referenced by one or more Products.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an Ingredient",
+        "tags": [
+          "Ingredients"
+        ]
+      }
+    },
+    "/api/admin/products": {
+      "post": {
+        "operationId": "ProductsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body, Category, or Product image reference.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A Product with the same English or Arabic name already exists in the Category.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a Product",
+        "tags": [
+          "Products"
+        ]
+      },
+      "get": {
+        "operationId": "ProductsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "example": "cake",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedProductsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination or search value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List and search Products",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/admin/products/with-ingredients": {
+      "post": {
+        "operationId": "ProductsController_createWithIngredients",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductWithIngredientsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetailsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body, Category, Product image reference, or Ingredient IDs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "One or more Ingredients do not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A Product with the same English or Arabic name already exists in the Category.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a Product with Ingredients",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/admin/products/details": {
+      "get": {
+        "operationId": "ProductsController_findAllWithDetails",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "example": "cake",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedProductDetailsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination or search value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List and search Products with Ingredients",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/admin/products/{id}": {
+      "get": {
+        "operationId": "ProductsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Product ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get Product by ID",
+        "tags": [
+          "Products"
+        ]
+      },
+      "put": {
+        "operationId": "ProductsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Product ID, request body, Category, or Product image reference.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A Product with the same English or Arabic name already exists in the Category.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a Product",
+        "tags": [
+          "Products"
+        ]
+      },
+      "delete": {
+        "operationId": "ProductsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Product deleted successfully."
+          },
+          "400": {
+            "description": "Invalid Product ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Product cannot be deleted because it has assigned Ingredients or is otherwise in use.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a Product",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/admin/products/{id}/availability": {
+      "patch": {
+        "operationId": "ProductsController_updateAvailability",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductAvailabilityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Product ID or availability request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change Product availability",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/admin/products/{id}/with-ingredients": {
+      "delete": {
+        "operationId": "ProductsController_removeWithIngredients",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Product and all of its Ingredient assignments deleted successfully."
+          },
+          "400": {
+            "description": "Invalid Product ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Product could not be deleted because related data changed concurrently.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a Product with all Ingredient assignments",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/admin/products/{productId}/ingredients/{ingredientId}": {
+      "post": {
+        "operationId": "ProductsController_assignIngredient",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "ingredientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 2,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductIngredientResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Product or Ingredient ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product or Ingredient not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ingredient is already assigned to the Product.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Assign an Ingredient to a Product",
+        "tags": [
+          "Products"
+        ]
+      },
+      "delete": {
+        "operationId": "ProductsController_removeIngredient",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "ingredientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 2,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Ingredient removed from Product successfully."
+          },
+          "400": {
+            "description": "Invalid Product or Ingredient ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product, Ingredient, or assignment not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove an Ingredient from a Product",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/admin/products/{productId}/ingredients": {
+      "get": {
+        "operationId": "ProductsController_findIngredients",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Product ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List Ingredients assigned to a Product",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/admin/products/search/advanced": {
+      "get": {
+        "operationId": "ProductsController_searchAdvanced",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "example": "chocolate",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedProductsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or pagination value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Advanced Product search",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/admin/products/images": {
+      "post": {
+        "operationId": "ProductImagesController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadImageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Product image uploaded successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageUploadResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing file or unsupported image type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired, or revoked access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Uploaded image exceeds the allowed size.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a Product image",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/menu/categories": {
+      "get": {
+        "operationId": "MenuController_findCategories",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language used for localized request and response behavior.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "en",
+              "enum": [
+                "en",
+                "ar"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MenuCategoryResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or unsupported Accept-Language value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List public menu Categories",
+        "tags": [
+          "Public Menu"
+        ]
+      }
+    },
+    "/api/menu/categories/{categoryId}/products": {
+      "get": {
+        "operationId": "MenuController_findProductsByCategory",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language used for localized request and response behavior.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "en",
+              "enum": [
+                "en",
+                "ar"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MenuProductResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Category ID or Accept-Language value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List available Products for a Category",
+        "tags": [
+          "Public Menu"
+        ]
+      }
+    },
+    "/api/menu/products": {
+      "get": {
+        "operationId": "MenuController_findProducts",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "example": "cake",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language used for localized request and response behavior.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "en",
+              "enum": [
+                "en",
+                "ar"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MenuProductResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid search or Accept-Language value."
+          }
+        },
+        "summary": "List or search available public Products",
+        "tags": [
+          "Public Menu"
+        ]
+      }
+    },
+    "/api/menu/products/{productId}": {
+      "get": {
+        "operationId": "MenuController_findProduct",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language used for localized request and response behavior.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "en",
+              "enum": [
+                "en",
+                "ar"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuProductResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Product ID or Accept-Language value."
+          },
+          "404": {
+            "description": "Product not found or unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get an available public Product by ID",
+        "tags": [
+          "Public Menu"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "E-Menu Backend API",
+    "description": "Backend REST API for the bilingual E-Menu system.\n\nAdmin endpoints use Bearer access-token authentication.\nRefresh-token rotation uses an HttpOnly cookie.\nPublic menu endpoints are unauthenticated and require Accept-Language: en or ar.\nImage upload endpoints return both a canonical path and an absolute URL; Category, Product, and Public Menu responses expose browser-ready absolute image URLs.",
+    "version": "2.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      },
+      "refresh-cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "e_menu_refresh_token"
+      }
+    },
+    "schemas": {
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "example": "StrongPassword123!"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "AuthTokenResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "tokenType": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "accessTokenExpiresIn": {
+            "type": "number",
+            "example": 900,
+            "description": "Access-token lifetime in seconds."
+          },
+          "refreshTokenExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Expiration time of the current refresh-token session."
+          }
+        },
+        "required": [
+          "accessToken",
+          "tokenType",
+          "accessTokenExpiresIn",
+          "refreshTokenExpiresAt"
+        ]
+      },
+      "ApiErrorCode": {
+        "type": "string",
+        "enum": [
+          "VALIDATION_FAILED",
+          "ACCEPT_LANGUAGE_REQUIRED",
+          "ACCEPT_LANGUAGE_UNSUPPORTED",
+          "CATEGORY_NOT_FOUND",
+          "CATEGORY_HAS_PRODUCTS",
+          "CATEGORY_NAME_ALREADY_EXISTS",
+          "CATEGORY_ARABIC_NAME_ALREADY_EXISTS",
+          "CATEGORY_SORT_ALREADY_EXISTS",
+          "CATEGORY_UNIQUE_CONFLICT",
+          "INGREDIENT_NOT_FOUND",
+          "INGREDIENT_IN_USE",
+          "INGREDIENT_NAME_ALREADY_EXISTS",
+          "INGREDIENT_ARABIC_NAME_ALREADY_EXISTS",
+          "INGREDIENT_UNIQUE_CONFLICT",
+          "PRODUCT_INGREDIENT_ALREADY_ASSIGNED",
+          "PRODUCT_INGREDIENT_NOT_FOUND",
+          "PRODUCT_INGREDIENT_PARENT_NOT_FOUND",
+          "PRODUCT_NOT_FOUND",
+          "PRODUCT_CATEGORY_NOT_FOUND",
+          "PRODUCT_HAS_ASSIGNED_INGREDIENTS",
+          "PRODUCT_NAME_ALREADY_EXISTS",
+          "PRODUCT_ARABIC_NAME_ALREADY_EXISTS",
+          "PRODUCT_UNIQUE_CONFLICT",
+          "IMAGE_URL_INVALID",
+          "IMAGE_URL_PROTOCOL_UNSUPPORTED",
+          "IMAGE_URL_COMPONENTS_NOT_ALLOWED",
+          "IMAGE_URL_ORIGIN_MISMATCH",
+          "IMAGE_URL_NOT_MANAGED",
+          "REQUEST_HOST_REQUIRED",
+          "REQUEST_ORIGIN_INVALID",
+          "CATEGORY_IMAGE_REFERENCE_NOT_FOUND",
+          "PRODUCT_IMAGE_REFERENCE_NOT_FOUND",
+          "IMAGE_FILE_INVALID",
+          "IMAGE_FILE_REQUIRED",
+          "IMAGE_FILE_TYPE_UNSUPPORTED",
+          "IMAGE_FILE_TOO_LARGE",
+          "AUTH_INVALID_CREDENTIALS",
+          "AUTHENTICATION_REQUIRED",
+          "ACCESS_TOKEN_INVALID_OR_EXPIRED",
+          "AUTH_SESSION_INVALID",
+          "REFRESH_TOKEN_INVALID_OR_EXPIRED",
+          "PASSWORD_OTP_INVALID_OR_EXPIRED",
+          "PASSWORD_CHANGE_TOKEN_INVALID_OR_EXPIRED",
+          "PASSWORD_CHANGE_TOKEN_INVALID",
+          "PASSWORD_VERIFICATION_EXPIRED_OR_USED",
+          "RATE_LIMIT_EXCEEDED"
+        ],
+        "description": "Stable machine-readable application error code. This becomes mandatory as errors are migrated to the centralized error contract."
+      },
+      "ApiValidationErrorCode": {
+        "type": "string",
+        "enum": [
+          "REQUIRED",
+          "UNKNOWN_PROPERTY",
+          "INVALID_STRING",
+          "INVALID_INTEGER",
+          "INVALID_BOOLEAN",
+          "INVALID_EMAIL",
+          "MIN_LENGTH",
+          "MAX_LENGTH",
+          "MIN_VALUE",
+          "MAX_VALUE",
+          "INVALID_FORMAT",
+          "INVALID_VALUE"
+        ]
+      },
+      "ApiValidationErrorDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "name"
+          },
+          "code": {
+            "example": "REQUIRED",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApiValidationErrorCode"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "example": "This field is required."
+          }
+        },
+        "required": [
+          "field",
+          "code",
+          "message"
+        ]
+      },
+      "ApiErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400
+          },
+          "code": {
+            "example": "VALIDATION_FAILED",
+            "description": "Stable machine-readable application error code. This becomes mandatory as errors are migrated to the centralized error contract.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApiErrorCode"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "example": "Validation failed."
+          },
+          "errors": {
+            "description": "Present when the request fails DTO or query validation.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiValidationErrorDto"
+            }
+          },
+          "error": {
+            "type": "string",
+            "example": "Bad Request"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message"
+        ]
+      },
+      "VerifyPasswordChangeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "PasswordChangeVerificationResponseDto": {
+        "type": "object",
+        "properties": {
+          "verificationToken": {
+            "type": "string",
+            "description": "Short-lived token required to submit the new password."
+          },
+          "expiresIn": {
+            "type": "number",
+            "example": 600
+          }
+        },
+        "required": [
+          "verificationToken",
+          "expiresIn"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "verificationToken": {
+            "type": "string",
+            "description": "Token returned after successful OTP verification."
+          },
+          "newPassword": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "verificationToken",
+          "newPassword"
+        ]
+      },
+      "CreateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Cakes",
+            "maxLength": 150
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "كيك",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "example": "Fresh cakes and desserts"
+          },
+          "descriptionAr": {
+            "type": "string",
+            "example": "كيك وحلويات طازجة"
+          },
+          "sortAt": {
+            "type": "number",
+            "example": 1
+          },
+          "image": {
+            "type": "string",
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "description": "Absolute URL returned from the Category image upload endpoint.",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "name",
+          "nameAr",
+          "sortAt"
+        ]
+      },
+      "CategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Cakes"
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "كيك"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true,
+            "example": "Fresh cakes"
+          },
+          "descriptionAr": {
+            "type": "object",
+            "nullable": true,
+            "example": "كيك طازج"
+          },
+          "sortAt": {
+            "type": "number",
+            "example": 1
+          },
+          "image": {
+            "type": "object",
+            "nullable": true,
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "description": "Absolute browser-ready URL for the Category image."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameAr",
+          "description",
+          "descriptionAr",
+          "sortAt",
+          "image",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PaginationMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "example": 20
+          },
+          "totalItems": {
+            "type": "number",
+            "example": 53
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 3
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ]
+      },
+      "PaginatedCategoriesResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ]
+      },
+      "UpdateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Cakes",
+            "maxLength": 150
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "كيك",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "example": "Fresh cakes and desserts"
+          },
+          "descriptionAr": {
+            "type": "string",
+            "example": "كيك وحلويات طازجة"
+          },
+          "sortAt": {
+            "type": "number",
+            "example": 1
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "description": "Absolute URL returned from the Category image upload endpoint. Omit to preserve the existing image, provide a URL to replace it, or send null to remove it.",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "name",
+          "nameAr",
+          "sortAt"
+        ]
+      },
+      "UploadImageDto": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "format": "binary",
+            "description": "JPEG, PNG or WEBP image strictly smaller than 15 MB."
+          }
+        },
+        "required": [
+          "image"
+        ]
+      },
+      "ImageUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "example": "/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "description": "Canonical managed image path stored internally by the API."
+          },
+          "url": {
+            "type": "string",
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "description": "Absolute browser-ready image URL generated from the current API request origin."
+          }
+        },
+        "required": [
+          "path",
+          "url"
+        ]
+      },
+      "CreateIngredientDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Chocolate",
+            "maxLength": 150
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "شوكولاتة",
+            "maxLength": 150
+          }
+        },
+        "required": [
+          "name",
+          "nameAr"
+        ]
+      },
+      "IngredientResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Chocolate"
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "شوكولاتة"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameAr",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PaginatedIngredientsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ]
+      },
+      "UpdateIngredientDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Chocolate",
+            "maxLength": 150
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "شوكولاتة",
+            "maxLength": 150
+          }
+        },
+        "required": [
+          "name",
+          "nameAr"
+        ]
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Chocolate Cake",
+            "maxLength": 150
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "كيك الشوكولاتة",
+            "maxLength": 150
+          },
+          "categoryId": {
+            "type": "number",
+            "example": 1
+          },
+          "description": {
+            "type": "string",
+            "example": "Rich chocolate cake"
+          },
+          "descriptionAr": {
+            "type": "string",
+            "example": "كيك شوكولاتة غني"
+          },
+          "price": {
+            "type": "string",
+            "example": "12.50",
+            "description": "Non-negative decimal value with at most two decimal places."
+          },
+          "image": {
+            "type": "string",
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "maxLength": 500,
+            "description": "Absolute URL returned from the Product image upload endpoint."
+          }
+        },
+        "required": [
+          "name",
+          "nameAr",
+          "categoryId",
+          "price",
+          "image"
+        ]
+      },
+      "ProductResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Chocolate Cake"
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "كيك الشوكولاتة"
+          },
+          "categoryId": {
+            "type": "number",
+            "example": 1
+          },
+          "description": {
+            "type": "object",
+            "nullable": true,
+            "example": "Rich chocolate cake"
+          },
+          "descriptionAr": {
+            "type": "object",
+            "nullable": true,
+            "example": "كيك شوكولاتة غني"
+          },
+          "price": {
+            "type": "string",
+            "example": "12.50"
+          },
+          "isAvailable": {
+            "type": "boolean",
+            "example": true
+          },
+          "image": {
+            "type": "string",
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "description": "Absolute browser-ready URL for the Product image."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameAr",
+          "categoryId",
+          "description",
+          "descriptionAr",
+          "price",
+          "isAvailable",
+          "image",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateProductWithIngredientsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Chocolate Cake",
+            "maxLength": 150
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "كيك الشوكولاتة",
+            "maxLength": 150
+          },
+          "categoryId": {
+            "type": "number",
+            "example": 1
+          },
+          "description": {
+            "type": "string",
+            "example": "Rich chocolate cake"
+          },
+          "descriptionAr": {
+            "type": "string",
+            "example": "كيك شوكولاتة غني"
+          },
+          "price": {
+            "type": "string",
+            "example": "12.50",
+            "description": "Non-negative decimal value with at most two decimal places."
+          },
+          "image": {
+            "type": "string",
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "maxLength": 500,
+            "description": "Absolute URL returned from the Product image upload endpoint."
+          },
+          "ingredientIds": {
+            "example": [
+              1,
+              2,
+              3
+            ],
+            "description": "Unique Ingredient IDs to attach to the Product during creation.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "nameAr",
+          "categoryId",
+          "price",
+          "image",
+          "ingredientIds"
+        ]
+      },
+      "ProductDetailsResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Chocolate Cake"
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "كيك الشوكولاتة"
+          },
+          "categoryId": {
+            "type": "number",
+            "example": 1
+          },
+          "description": {
+            "type": "object",
+            "nullable": true,
+            "example": "Rich chocolate cake"
+          },
+          "descriptionAr": {
+            "type": "object",
+            "nullable": true,
+            "example": "كيك شوكولاتة غني"
+          },
+          "price": {
+            "type": "string",
+            "example": "12.50"
+          },
+          "isAvailable": {
+            "type": "boolean",
+            "example": true
+          },
+          "image": {
+            "type": "string",
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "description": "Absolute browser-ready URL for the Product image."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameAr",
+          "categoryId",
+          "description",
+          "descriptionAr",
+          "price",
+          "isAvailable",
+          "image",
+          "createdAt",
+          "updatedAt",
+          "ingredients"
+        ]
+      },
+      "PaginatedProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ]
+      },
+      "PaginatedProductDetailsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductDetailsResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMetaDto"
+          }
+        },
+        "required": [
+          "items",
+          "meta"
+        ]
+      },
+      "UpdateProductDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Chocolate Cake",
+            "maxLength": 150
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "كيك الشوكولاتة",
+            "maxLength": 150
+          },
+          "categoryId": {
+            "type": "number",
+            "example": 1
+          },
+          "description": {
+            "type": "string",
+            "example": "Rich chocolate cake"
+          },
+          "descriptionAr": {
+            "type": "string",
+            "example": "كيك شوكولاتة غني"
+          },
+          "price": {
+            "type": "string",
+            "example": "12.50",
+            "description": "Non-negative decimal value with at most two decimal places."
+          },
+          "image": {
+            "type": "string",
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "maxLength": 500,
+            "description": "Absolute URL returned from the Product image upload endpoint. Omit to preserve the current image."
+          }
+        },
+        "required": [
+          "name",
+          "nameAr",
+          "categoryId",
+          "price"
+        ]
+      },
+      "UpdateProductAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "isAvailable": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "isAvailable"
+        ]
+      },
+      "ProductIngredientResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "productId": {
+            "type": "number",
+            "example": 10
+          },
+          "ingredientId": {
+            "type": "number",
+            "example": 5
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "ingredientId"
+        ]
+      },
+      "MenuCategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Cakes"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true,
+            "example": "Fresh cakes"
+          },
+          "sortAt": {
+            "type": "number",
+            "example": 1
+          },
+          "image": {
+            "type": "object",
+            "nullable": true,
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "description": "Absolute browser-ready URL for the Category image."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "sortAt",
+          "image"
+        ]
+      },
+      "MenuIngredientResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Chocolate"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "MenuProductResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "categoryId": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Chocolate Cake"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true,
+            "example": "Rich chocolate cake"
+          },
+          "price": {
+            "type": "string",
+            "example": "12.50"
+          },
+          "image": {
+            "type": "string",
+            "example": "http://localhost:3500/uploads/550e8400-e29b-41d4-a716-446655440000.jpg",
+            "description": "Absolute browser-ready URL for the Product image."
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MenuIngredientResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "categoryId",
+          "name",
+          "description",
+          "price",
+          "image",
+          "ingredients"
+        ]
+      }
+    }
+  }
+}
